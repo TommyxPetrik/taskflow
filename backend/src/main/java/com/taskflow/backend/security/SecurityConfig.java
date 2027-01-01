@@ -33,9 +33,17 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.web.filter.CorsFilter;
+
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    @Value("${taskflow.rate-limit.login:30}")
+    private int loginRateLimit;
+
+    @Value("${taskflow.rate-limit.register:10}")
+    private int registerRateLimit;
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -49,6 +57,14 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
 
                 .cors(Customizer.withDefaults())
+
+                .addFilterAfter(
+                        new AuthRateLimitFilter(
+                                loginRateLimit,
+                                registerRateLimit
+                        ),
+                        CorsFilter.class
+                )
 
                 .formLogin(AbstractHttpConfigurer::disable)
 

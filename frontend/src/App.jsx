@@ -1,42 +1,52 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthProvider";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import MainLayout from "./components/layout/MainLayout";
+import PageLoader from "./components/PageLoader";
 
-import LoginPage from "./pages/LoginPage.jsx";
-import RegisterPage from "./pages/RegisterPage";
-import ProjectsPage from "./pages/ProjectsPage";
-import ProjectDetailPage from "./pages/ProjectDetailPage";
+// Lazy loaded pages
 
-import DashboardPage from "./pages/DashboardPage";
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+
+const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
+
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
 
-          <Route path="/register" element={<RegisterPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route element={<MainLayout />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/projects" element={<ProjectsPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<MainLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
 
-              <Route
-                path="/projects/:projectId"
-                element={<ProjectDetailPage />}
-              />
+                <Route path="/projects" element={<ProjectsPage />} />
+
+                <Route
+                  path="/projects/:projectId"
+                  element={<ProjectDetailPage />}
+                />
+              </Route>
             </Route>
-          </Route>
 
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   );

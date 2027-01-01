@@ -1,12 +1,13 @@
 import axios from "axios";
 
+const backendUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/+$/, "") || "";
+
 const api = axios.create({
-  baseURL: "/api",
+  baseURL: backendUrl ? `${backendUrl}/api` : "/api",
   headers: {
     "Content-Type": "application/json",
   },
 });
-
 let unauthorizedHandler = null;
 
 export const setUnauthorizedHandler = (handler) => {

@@ -11,6 +11,7 @@ import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.web.socket.config.annotation.*;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
 @EnableWebSocketMessageBroker
@@ -19,11 +20,14 @@ public class WebSocketConfig
         implements WebSocketMessageBrokerConfigurer {
 
     private final WebSocketAuthInterceptor authInterceptor;
+    @Value("${taskflow.frontend.origins}")
+    private String allowedOrigins;
 
     @Override
     public void configureMessageBroker(
             MessageBrokerRegistry registry
     ) {
+
 
         registry.enableSimpleBroker("/queue");
 
@@ -40,10 +44,8 @@ public class WebSocketConfig
     ) {
 
         registry.addEndpoint("/ws")
-
                 .setAllowedOrigins(
-                        "http://localhost:5173",
-                        "http://127.0.0.1:5173"
+                        allowedOrigins.split("\\s*,\\s*")
                 );
     }
 

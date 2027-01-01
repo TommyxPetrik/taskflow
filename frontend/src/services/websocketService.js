@@ -7,9 +7,15 @@ export const connectNotifications = (onNotification) => {
     return () => {};
   }
 
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const backendUrl =
+    import.meta.env.VITE_BACKEND_URL?.replace(/\/+$/, "") ||
+    window.location.origin;
 
-  const brokerURL = `${protocol}//${window.location.host}/ws`;
+  const websocketUrl = new URL("/ws", backendUrl);
+
+  websocketUrl.protocol = websocketUrl.protocol === "https:" ? "wss:" : "ws:";
+
+  const brokerURL = websocketUrl.toString();
 
   const client = new Client({
     brokerURL,
